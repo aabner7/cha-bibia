@@ -148,7 +148,7 @@ service cloud.firestore {
       allow read: if ehAdmin();
 
       allow create: if request.resource.data.keys().hasOnly(
-                         ['nome', 'nascimento', 'hora', 'pesoKg', 'alturaCm', 'criadoEm'])
+                         ['nome', 'nascimento', 'hora', 'pesoKg', 'alturaCm', 'parecidoCom', 'criadoEm'])
                     && texto(request.resource.data.nome, 3, 80)
                     && texto(request.resource.data.nascimento, 10, 10)
                     && texto(request.resource.data.hora, 5, 5)
@@ -158,6 +158,7 @@ service cloud.firestore {
                     && request.resource.data.alturaCm is number
                     && request.resource.data.alturaCm >= 30
                     && request.resource.data.alturaCm <= 70
+                    && request.resource.data.parecidoCom in ['mamae', 'papai']
                     && request.resource.data.criadoEm == request.time;
 
       allow update, delete: if ehAdmin();

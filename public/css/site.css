@@ -815,3 +815,20 @@ input[type="file"] {
   grid-template-columns: 1fr 1fr;
   gap: var(--espaco);
 }
+
+/* Bolão: escolha entre mamãe e papai */
+.grupo-opcoes { border: 0; padding: 0; }
+.grupo-opcoes legend {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  padding: 0;
+}
+.grupo-opcoes .opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-right: 1.2rem;
+  cursor: pointer;
+}
+.grupo-opcoes .opcao input { width: auto; margin: 0; }
+#bloco-sucesso #ir-presentes { margin-top: var(--espaco); }

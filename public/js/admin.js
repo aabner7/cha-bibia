@@ -174,9 +174,9 @@
     ];
     estado.palpites = [
       { id: 'ana-souza', nome: 'Ana Souza', nascimento: '2026-12-15', hora: '14:30',
-        pesoKg: 3.4, alturaCm: 49, criadoEm: new Date() },
+        pesoKg: 3.4, alturaCm: 49, parecidoCom: 'mamae', criadoEm: new Date() },
       { id: 'joao-ribeiro', nome: 'João Ribeiro', nascimento: '2026-12-20', hora: '03:10',
-        pesoKg: 3.15, alturaCm: 50.5, criadoEm: new Date() },
+        pesoKg: 3.15, alturaCm: 50.5, parecidoCom: 'papai', criadoEm: new Date() },
     ];
     var ontem = new Date(Date.now() - 30 * 60 * 60 * 1000); // 30 horas atrás
     function achar(nome) {
@@ -615,7 +615,8 @@
       linha.querySelector('.linha-nome').textContent = x.nome;
       linha.querySelector('.linha-meta').textContent =
         dataBR(x.nascimento) + ' às ' + x.hora + ' · ' +
-        numeroBR1(x.pesoKg) + ' kg · ' + numeroBR1(x.alturaCm) + ' cm';
+        numeroBR1(x.pesoKg) + ' kg · ' + numeroBR1(x.alturaCm) + ' cm · ' +
+        'parece com ' + (x.parecidoCom === 'papai' ? 'o papai' : 'a mamãe');
       alvo.appendChild(linha);
     });
   }
@@ -842,10 +843,11 @@
 
     } else if (qual === 'bolao') {
       nomeArquivo = 'bolao-cha-da-bibia.csv';
-      linhas = [['Nome', 'Data de nascimento', 'Hora', 'Peso (kg)', 'Tamanho (cm)', 'Enviado em']];
+      linhas = [['Nome', 'Data de nascimento', 'Hora', 'Peso (kg)', 'Tamanho (cm)', 'Parece com', 'Enviado em']];
       estado.palpites.forEach(function (x) {
         linhas.push([x.nome, dataBR(x.nascimento), x.hora, numeroBR1(x.pesoKg),
-                     numeroBR1(x.alturaCm), formatarData(x.criadoEm)]);
+                     numeroBR1(x.alturaCm), x.parecidoCom === 'papai' ? 'Papai' : 'Mamãe',
+                     formatarData(x.criadoEm)]);
       });
 
     } else if (qual === 'presentes') {
