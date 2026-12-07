@@ -66,6 +66,11 @@
       <p class="aviso erro" id="aviso-valor" role="alert" hidden></p>
       <form id="form-valor">
         <div class="campo">
+          <label for="nome-livre">Seu nome</label>
+          <input type="text" id="nome-livre" name="nome" autocomplete="name"
+                 placeholder="Maria Silva" required maxlength="80">
+        </div>
+        <div class="campo">
           <label for="valor-livre">Valor (R$)</label>
           <input type="text" id="valor-livre" name="valor" inputmode="decimal"
                  autocomplete="off" placeholder="50,00" required>
@@ -112,7 +117,7 @@
       <p>
         Vem participar do nosso bolão! Dê o seu palpite sobre a chegada da
         Bibia: o dia, a hora, o peso e o tamanho dela ao nascer.
-        Cada pessoa pode mandar um palpite.
+        Cada pessoa pode mandar um palpite. Quem chegar mais perto ganha um prêmio! 🏆
       </p>
 
       <p class="aviso erro" id="aviso" role="alert" hidden></p>
@@ -146,6 +151,17 @@
         </div>
       </div>
 
+      <fieldset class="campo grupo-opcoes">
+        <legend>Vai parecer com quem?</legend>
+        <label class="opcao"><input type="radio" name="parecido" value="mamae"> Mamãe</label>
+        <label class="opcao"><input type="radio" name="parecido" value="papai"> Papai</label>
+      </fieldset>
+
+      <p class="presente-descricao">
+        Para participar do bolão, a contribuição é de <strong id="valor-bolao">R$ 15,00</strong>,
+        paga por Pix. O QR code aparece assim que você enviar o palpite.
+      </p>
+
       <button type="submit" class="botao" id="botao-enviar">Enviar meu palpite</button>
     </form>
 
@@ -158,8 +174,17 @@
       <h2>Palpite registrado, <span id="sucesso-nome"></span>! 💛</h2>
       <p>O seu palpite para a chegada da Bibia:</p>
       <ul class="lista-simples" id="resumo-palpite"></ul>
-      <p>Agora é torcer! 🍀</p>
-      <button type="button" class="botao" id="ir-presentes">Ver a lista de presentes</button>
+      <h3>Falta só o Pix de participação</h3>
+      <p class="pix-valor" id="bolao-pix-valor"></p>
+      <div class="pix-qr" id="bolao-qr"></div>
+      <p class="rotulo-codigo">Ou copie o código Pix:</p>
+      <p class="pix-codigo" id="bolao-codigo"></p>
+      <button type="button" class="botao" id="bolao-copiar">Copiar código Pix</button>
+      <p class="presente-descricao pix-ajuda">
+        Abra o aplicativo do seu banco, escolha Pix, aponte para o QR code ou
+        cole o código. O valor já vai preenchido. Agora é torcer! 🍀
+      </p>
+      <button type="button" class="botao secundario" id="ir-presentes">Ver a lista de presentes</button>
     </div>
 
     </div><!-- fim painel-bolao -->
@@ -179,6 +204,7 @@
   <script src="js/vendor/qrcode-generator.js"></script>
   <script src="js/pix-config.js"></script>
   <script src="js/pix.js"></script>
+  <script src="js/pix-extras.js"></script>
   <script src="js/presentes.js"></script>
   <script src="js/bolao.js"></script>
   <script>

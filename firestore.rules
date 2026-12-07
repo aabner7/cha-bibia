@@ -148,7 +148,7 @@ service cloud.firestore {
       allow read: if ehAdmin();
 
       allow create: if request.resource.data.keys().hasOnly(
-                         ['nome', 'nascimento', 'hora', 'pesoKg', 'alturaCm', 'criadoEm'])
+                         ['nome', 'nascimento', 'hora', 'pesoKg', 'alturaCm', 'parecidoCom', 'criadoEm'])
                     && texto(request.resource.data.nome, 3, 80)
                     && texto(request.resource.data.nascimento, 10, 10)
                     && texto(request.resource.data.hora, 5, 5)
@@ -158,6 +158,44 @@ service cloud.firestore {
                     && request.resource.data.alturaCm is number
                     && request.resource.data.alturaCm >= 30
                     && request.resource.data.alturaCm <= 70
+                    && request.resource.data.parecidoCom in ['mamae', 'papai']
+                    && request.resource.data.criadoEm == request.time;
+
+      allow update, delete: if ehAdmin();
+    }
+
+    // ---------- Pix extras (só o "outro valor"; o do bolão fica à parte) ----------
+    // O convidado só anota o pedido; quem marca como recebido é você.
+    match /pixExtras/{id} {
+
+      allow read: if ehAdmin();
+
+      allow create: if request.resource.data.keys().hasOnly(
+                         ['tipo', 'nome', 'valor', 'status', 'criadoEm'])
+                    && request.resource.data.tipo == 'livre'
+                    && texto(request.resource.data.nome, 3, 80)
+                    && request.resource.data.valor is number
+                    && request.resource.data.valor >= 1
+                    && request.resource.data.valor <= 10000
+                    && request.resource.data.status == 'aguardando'
+                    && request.resource.data.criadoEm == request.time;
+
+      allow update, delete: if ehAdmin();
+    }
+
+    // ---------- Pix do bolão (separado dos demais) ----------
+    // O nome do documento é o mesmo do palpite: um Pix por pessoa.
+    match /bolaoPix/{id} {
+
+      allow read: if ehAdmin();
+
+      allow create: if ehAdmin() || request.resource.data.keys().hasOnly(
+                         ['nome', 'valor', 'status', 'criadoEm'])
+                    && texto(request.resource.data.nome, 3, 80)
+                    && request.resource.data.valor is number
+                    && request.resource.data.valor >= 1
+                    && request.resource.data.valor <= 1000
+                    && request.resource.data.status == 'aguardando'
                     && request.resource.data.criadoEm == request.time;
 
       allow update, delete: if ehAdmin();

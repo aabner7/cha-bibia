@@ -25,6 +25,7 @@ window.EVENTO = {
   bolao: {
     primeiraData: '2026-12-08',
     ultimaData:   '2027-01-31',
+    valorPix:     15,   // valor da participação, em reais
   },
 };
 
