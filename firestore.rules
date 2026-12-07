@@ -139,6 +139,36 @@ service cloud.firestore {
       allow update, delete: if ehAdmin();
     }
 
+    // ---------- Bolão: palpites ----------
+    // O nome do documento é o nome da pessoa (sem acento). Criar um
+    // documento que já existe conta como "update", que só você pode
+    // fazer. Assim cada nome manda um palpite só.
+    match /palpites/{id} {
+
+      allow read: if ehAdmin();
+
+      allow create: if request.resource.data.keys().hasOnly(
+                         ['nome', 'nascimento', 'hora', 'pesoKg', 'alturaCm', 'criadoEm'])
+                    && texto(request.resource.data.nome, 3, 80)
+                    && texto(request.resource.data.nascimento, 10, 10)
+                    && texto(request.resource.data.hora, 5, 5)
+                    && request.resource.data.pesoKg is number
+                    && request.resource.data.pesoKg >= 0.5
+                    && request.resource.data.pesoKg <= 8
+                    && request.resource.data.alturaCm is number
+                    && request.resource.data.alturaCm >= 30
+                    && request.resource.data.alturaCm <= 70
+                    && request.resource.data.criadoEm == request.time;
+
+      allow update, delete: if ehAdmin();
+    }
+
+    // ---------- Configurações (ex.: bolão aberto ou encerrado) ----------
+    match /config/{id} {
+      allow read: if true;
+      allow write: if ehAdmin();
+    }
+
     // Tudo que não estiver escrito acima fica bloqueado.
     match /{documento=**} {
       allow read, write: if false;

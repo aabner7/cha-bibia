@@ -117,3 +117,11 @@ que você pediu — são escolhas de "como fazer", não de "o que fazer".
 | 82 | O formulário de confirmação não pergunta mais quantas pessoas vão; cada confirmação vale 1 pessoa | O convite é nominal, não livre: só o nome de quem confirma. |
 | 83 | O site continua gravando `pessoas: 1` em cada confirmação | Assim as regras do banco não mudam (não precisa publicá-las de novo) e o total do painel continua somando certo, inclusive com as confirmações antigas. |
 | 84 | Prazo de confirmação voltou para 1º de dezembro (antes: 21 de novembro; ver decisão 81) | Pedido da família. |
+
+## Bolão (dez/2026)
+
+- Coleção `palpites`: o ID do documento é o nome sem acento/espaços, então o banco impede nome repetido (criar um documento já existente conta como alteração, que só o admin pode fazer).
+- Encerrar/reabrir: documento `config/bolao` `{aberto}`; leitura pública, escrita só do admin. É um bloqueio "suave" no formulário.
+- Peso aceito entre 0,5 e 8 kg (valor ≥ 100 é tratado como gramas); tamanho entre 30 e 70 cm.
+- A página reutiliza a ilustração `chico-2.webp`, pois só existem 3 Chicos.
+- As regras novas não puderam ser testadas com o emulador.

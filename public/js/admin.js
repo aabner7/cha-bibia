@@ -22,6 +22,8 @@
     presentes:    [],
     confirmacoes: [],
     reservas:     [],
+    palpites:     [],
+    bolaoAberto:  true,
   };
 
   var CATEGORIAS = [
@@ -141,16 +143,20 @@
       var fs = estado.conexao.fs;
       var banco = estado.conexao.banco;
 
-      var [p, c, r] = await Promise.all([
+      var [p, c, r, pa, cfg] = await Promise.all([
         fs.getDocs(fs.query(fs.collection(banco, 'presentes'), fs.orderBy('ordem'))),
         fs.getDocs(fs.query(fs.collection(banco, 'confirmacoes'), fs.orderBy('criadoEm', 'desc'))),
         fs.getDocs(fs.query(fs.collection(banco, 'reservas'), fs.orderBy('criadoEm', 'desc'))),
+        fs.getDocs(fs.query(fs.collection(banco, 'palpites'), fs.orderBy('criadoEm', 'asc'))),
+        fs.getDoc(fs.doc(banco, 'config', 'bolao')),
       ]);
 
       var juntar = function (d) { return Object.assign({ id: d.id }, d.data()); };
       estado.presentes    = p.docs.map(juntar);
       estado.confirmacoes = c.docs.map(juntar);
       estado.reservas     = r.docs.map(juntar).filter(function (x) { return x.ativa; });
+      estado.palpites     = pa.docs.map(juntar);
+      estado.bolaoAberto  = !(cfg.exists() && cfg.data().aberto === false);
     }
 
     desenharTudo();
@@ -165,6 +171,12 @@
     estado.confirmacoes = [
       { id: 'd1', nome: 'Ana Souza',      pessoas: 1, telefone: '(31) 99999-1234', criadoEm: new Date() },
       { id: 'd2', nome: 'Carla Medeiros', pessoas: 1, telefone: '',                criadoEm: new Date() },
+    ];
+    estado.palpites = [
+      { id: 'ana-souza', nome: 'Ana Souza', nascimento: '2026-12-15', hora: '14:30',
+        pesoKg: 3.4, alturaCm: 49, criadoEm: new Date() },
+      { id: 'joao-ribeiro', nome: 'João Ribeiro', nascimento: '2026-12-20', hora: '03:10',
+        pesoKg: 3.15, alturaCm: 50.5, criadoEm: new Date() },
     ];
     var ontem = new Date(Date.now() - 30 * 60 * 60 * 1000); // 30 horas atrás
     function achar(nome) {
@@ -200,6 +212,7 @@
     desenharPresentes();
     desenharConfirmacoes();
     desenharReservas();
+    desenharBolao();
     document.getElementById('bloco-importar').hidden = estado.presentes.length > 0;
   }
 
@@ -570,6 +583,65 @@
     });
   }
 
+  /* ---------- Bolão ---------- */
+
+  function dataBR(iso) {
+    var p = String(iso || '').split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '';
+  }
+
+  function desenharBolao() {
+    var alvo = document.getElementById('lista-bolao');
+    var botao = document.getElementById('botao-bolao-aberto');
+    botao.textContent = estado.bolaoAberto ? 'Encerrar palpites' : 'Reabrir palpites';
+    document.getElementById('situacao-bolao').textContent = estado.bolaoAberto
+      ? 'Os palpites estão abertos. Total: ' + estado.palpites.length + '.'
+      : 'Os palpites estão encerrados. Total: ' + estado.palpites.length + '.';
+
+    if (!estado.palpites.length) {
+      alvo.innerHTML = '<p class="vazio">Ninguém deu palpite ainda.</p>';
+      return;
+    }
+
+    alvo.innerHTML = '';
+    estado.palpites.forEach(function (x) {
+      var linha = document.createElement('div');
+      linha.className = 'linha-admin';
+      linha.innerHTML =
+        '<div class="linha-info">' +
+          '<strong class="linha-nome"></strong>' +
+          '<span class="linha-meta"></span>' +
+        '</div>';
+      linha.querySelector('.linha-nome').textContent = x.nome;
+      linha.querySelector('.linha-meta').textContent =
+        dataBR(x.nascimento) + ' às ' + x.hora + ' · ' +
+        numeroBR1(x.pesoKg) + ' kg · ' + numeroBR1(x.alturaCm) + ' cm';
+      alvo.appendChild(linha);
+    });
+  }
+
+  function numeroBR1(n) {
+    return String(Number(n)).replace('.', ',');
+  }
+
+  document.getElementById('botao-bolao-aberto').addEventListener('click', async function () {
+    var aviso = document.getElementById('aviso-bolao');
+    aviso.hidden = true;
+    var novo = !estado.bolaoAberto;
+    try {
+      if (!modoDemonstracao) {
+        var fs = estado.conexao.fs;
+        await fs.setDoc(fs.doc(estado.conexao.banco, 'config', 'bolao'), { aberto: novo });
+      }
+      estado.bolaoAberto = novo;
+      desenharBolao();
+    } catch (e) {
+      console.error(e);
+      aviso.textContent = 'Não consegui salvar: ' + e.message;
+      aviso.hidden = false;
+    }
+  });
+
   /* ---------- Reservas ---------- */
 
   function desenharReservas() {
@@ -741,7 +813,7 @@
       b.classList.toggle('ativa', b === botao);
     });
 
-    ['presentes', 'confirmacoes', 'reservas'].forEach(function (nome) {
+    ['presentes', 'confirmacoes', 'reservas', 'bolao'].forEach(function (nome) {
       document.getElementById('painel-' + nome).hidden = (nome !== botao.dataset.aba);
     });
   });
@@ -767,6 +839,14 @@
       linhas.push(['TOTAL DE PESSOAS', estado.confirmacoes.reduce(function (s, c) {
         return s + (c.pessoas || 1);
       }, 0)]);
+
+    } else if (qual === 'bolao') {
+      nomeArquivo = 'bolao-cha-da-bibia.csv';
+      linhas = [['Nome', 'Data de nascimento', 'Hora', 'Peso (kg)', 'Tamanho (cm)', 'Enviado em']];
+      estado.palpites.forEach(function (x) {
+        linhas.push([x.nome, dataBR(x.nascimento), x.hora, numeroBR1(x.pesoKg),
+                     numeroBR1(x.alturaCm), formatarData(x.criadoEm)]);
+      });
 
     } else if (qual === 'presentes') {
       nomeArquivo = 'presentes-cha-da-bibia.csv';

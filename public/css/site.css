@@ -808,3 +808,10 @@ input[type="file"] {
 .selo-status.atencao { background: var(--cor-erro-fundo);    color: var(--cor-erro); }
 
 .linha-admin.atrasada { border-color: var(--cor-erro); }
+
+/* Bolão: peso e tamanho lado a lado */
+.campos-duplos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--espaco);
+}
