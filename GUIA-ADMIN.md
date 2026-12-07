@@ -252,7 +252,7 @@ Sim, criando outro login no Firebase. Me chame que eu explico.
 
 ## Bolão
 
-- Os convidados dão o palpite em `bolao.html` (botão "Participar do bolão" no convite): nome e sobrenome, data, hora, peso (kg) e tamanho (cm).
+- Os convidados dão o palpite na aba **Bolão** da página de presentes (`presentes.html`; o botão "Participar do bolão" do convite abre direto nela): nome e sobrenome, data, hora, peso (kg) e tamanho (cm).
 - Cada nome só consegue mandar um palpite.
 - Na área administrativa, aba **Bolão**: veja os palpites, baixe em Excel e use o botão **Encerrar palpites** (ou **Reabrir**) para fechar o formulário.
 - As datas que o calendário aceita ficam em `public/js/evento.js`, em `bolao` (`primeiraData` e `ultimaData`).

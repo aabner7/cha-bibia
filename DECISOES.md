@@ -123,5 +123,5 @@ que você pediu — são escolhas de "como fazer", não de "o que fazer".
 - Coleção `palpites`: o ID do documento é o nome sem acento/espaços, então o banco impede nome repetido (criar um documento já existente conta como alteração, que só o admin pode fazer).
 - Encerrar/reabrir: documento `config/bolao` `{aberto}`; leitura pública, escrita só do admin. É um bloqueio "suave" no formulário.
 - Peso aceito entre 0,5 e 8 kg (valor ≥ 100 é tratado como gramas); tamanho entre 30 e 70 cm.
-- A página reutiliza a ilustração `chico-2.webp`, pois só existem 3 Chicos.
+- O bolão é uma aba dentro de `presentes.html` (`bolao.html` só redireciona para `presentes.html#bolao`) e reutiliza a ilustração `chico-2.webp`, pois só existem 3 Chicos.
 - As regras novas não puderam ser testadas com o emulador.
