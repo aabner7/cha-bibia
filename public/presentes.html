@@ -66,6 +66,11 @@
       <p class="aviso erro" id="aviso-valor" role="alert" hidden></p>
       <form id="form-valor">
         <div class="campo">
+          <label for="nome-livre">Seu nome</label>
+          <input type="text" id="nome-livre" name="nome" autocomplete="name"
+                 placeholder="Maria Silva" required maxlength="80">
+        </div>
+        <div class="campo">
           <label for="valor-livre">Valor (R$)</label>
           <input type="text" id="valor-livre" name="valor" inputmode="decimal"
                  autocomplete="off" placeholder="50,00" required>
@@ -112,7 +117,7 @@
       <p>
         Vem participar do nosso bolão! Dê o seu palpite sobre a chegada da
         Bibia: o dia, a hora, o peso e o tamanho dela ao nascer.
-        Cada pessoa pode mandar um palpite.
+        Cada pessoa pode mandar um palpite. Quem chegar mais perto ganha um prêmio! 🏆
       </p>
 
       <p class="aviso erro" id="aviso" role="alert" hidden></p>
@@ -199,6 +204,7 @@
   <script src="js/vendor/qrcode-generator.js"></script>
   <script src="js/pix-config.js"></script>
   <script src="js/pix.js"></script>
+  <script src="js/pix-extras.js"></script>
   <script src="js/presentes.js"></script>
   <script src="js/bolao.js"></script>
   <script>

@@ -123,6 +123,7 @@ que você pediu — são escolhas de "como fazer", não de "o que fazer".
 - Coleção `palpites`: o ID do documento é o nome sem acento/espaços, então o banco impede nome repetido (criar um documento já existente conta como alteração, que só o admin pode fazer).
 - Encerrar/reabrir: documento `config/bolao` `{aberto}`; leitura pública, escrita só do admin. É um bloqueio "suave" no formulário.
 - Peso aceito entre 0,5 e 8 kg (valor ≥ 100 é tratado como gramas); tamanho entre 30 e 70 cm.
-- O palpite também guarda "parece com a mamãe/o papai" (`parecidoCom`). A participação custa R$ 15,00 (`valorPix` em `evento.js`): o QR code do Pix aparece depois do envio do palpite. O site não confirma o pagamento; confira pelo extrato do banco, pelo nome.
+- O palpite também guarda "parece com a mamãe/o papai" (`parecidoCom`). A participação custa R$ 15,00 (`valorPix` em `evento.js`): o QR code do Pix aparece depois do envio do palpite.
+- Pix do bolão: coleção própria `bolaoPix` (mesmo ID do palpite), separada dos demais Pix e fora dos totais de presentes; controle na aba Bolão do admin (valor arrecadado = prêmio). Pix de "outro valor": coleção `pixExtras`, aba "Pix extras", e entra nos totais do resumo. O site não confirma pagamento: confira no extrato do banco.
 - O bolão é uma aba dentro de `presentes.html` (`bolao.html` só redireciona para `presentes.html#bolao`) e reutiliza a ilustração `chico-2.webp`, pois só existem 3 Chicos.
 - As regras novas não puderam ser testadas com o emulador.

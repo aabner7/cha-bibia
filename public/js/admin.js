@@ -23,6 +23,8 @@
     confirmacoes: [],
     reservas:     [],
     palpites:     [],
+    pixExtras:    [],
+    bolaoPix:     {},   // Pix do bolão, por nome do documento (= do palpite)
     bolaoAberto:  true,
   };
 
@@ -143,12 +145,14 @@
       var fs = estado.conexao.fs;
       var banco = estado.conexao.banco;
 
-      var [p, c, r, pa, cfg] = await Promise.all([
+      var [p, c, r, pa, cfg, px, bp] = await Promise.all([
         fs.getDocs(fs.query(fs.collection(banco, 'presentes'), fs.orderBy('ordem'))),
         fs.getDocs(fs.query(fs.collection(banco, 'confirmacoes'), fs.orderBy('criadoEm', 'desc'))),
         fs.getDocs(fs.query(fs.collection(banco, 'reservas'), fs.orderBy('criadoEm', 'desc'))),
         fs.getDocs(fs.query(fs.collection(banco, 'palpites'), fs.orderBy('criadoEm', 'asc'))),
         fs.getDoc(fs.doc(banco, 'config', 'bolao')),
+        fs.getDocs(fs.query(fs.collection(banco, 'pixExtras'), fs.orderBy('criadoEm', 'desc'))),
+        fs.getDocs(fs.collection(banco, 'bolaoPix')),
       ]);
 
       var juntar = function (d) { return Object.assign({ id: d.id }, d.data()); };
@@ -156,6 +160,9 @@
       estado.confirmacoes = c.docs.map(juntar);
       estado.reservas     = r.docs.map(juntar).filter(function (x) { return x.ativa; });
       estado.palpites     = pa.docs.map(juntar);
+      estado.pixExtras    = px.docs.map(juntar);
+      estado.bolaoPix     = {};
+      bp.docs.forEach(function (d) { estado.bolaoPix[d.id] = juntar(d); });
       estado.bolaoAberto  = !(cfg.exists() && cfg.data().aberto === false);
     }
 
@@ -178,6 +185,12 @@
       { id: 'joao-ribeiro', nome: 'João Ribeiro', nascimento: '2026-12-20', hora: '03:10',
         pesoKg: 3.15, alturaCm: 50.5, parecidoCom: 'papai', criadoEm: new Date() },
     ];
+    estado.pixExtras = [
+      { id: 'x1', tipo: 'livre', nome: 'Tia Marta',   valor: 100, status: 'recebido',  criadoEm: new Date() },
+    ];
+    estado.bolaoPix = {
+      'ana-souza': { id: 'ana-souza', nome: 'Ana Souza', valor: 15, status: 'aguardando', criadoEm: new Date() },
+    };
     var ontem = new Date(Date.now() - 30 * 60 * 60 * 1000); // 30 horas atrás
     function achar(nome) {
       return estado.presentes.find(function (p) { return p.nome === nome; }) || estado.presentes[0];
@@ -213,6 +226,7 @@
     desenharConfirmacoes();
     desenharReservas();
     desenharBolao();
+    desenharPixExtras();
     document.getElementById('bloco-importar').hidden = estado.presentes.length > 0;
   }
 
@@ -233,6 +247,12 @@
     var aguardando = estado.reservas.reduce(function (soma, r) {
       return soma + (r.status !== 'recebido' ? (r.valor || 0) : 0);
     }, 0);
+
+    // Pix extras (outro valor e bolão) também entram na soma.
+    estado.pixExtras.forEach(function (x) {
+      if (x.status === 'recebido') recebido += (x.valor || 0);
+      else aguardando += (x.valor || 0);
+    });
 
     var caixas = [
       { numero: pessoas, rotulo: pessoas === 1 ? 'pessoa confirmada' : 'pessoas confirmadas' },
@@ -583,6 +603,92 @@
     });
   }
 
+  /* ---------- Pix extras ---------- */
+
+  function rotuloPixExtra() {
+    return 'Outro valor';
+  }
+
+  function desenharPixExtras() {
+    var alvo = document.getElementById('lista-pixextras');
+    var recebido = 0, aguardando = 0;
+    estado.pixExtras.forEach(function (x) {
+      if (x.status === 'recebido') recebido += (x.valor || 0);
+      else aguardando += (x.valor || 0);
+    });
+    document.getElementById('resumo-pixextras').textContent =
+      'Recebido: ' + window.formatarReais(recebido) +
+      ' · Aguardando: ' + window.formatarReais(aguardando);
+
+    if (!estado.pixExtras.length) {
+      alvo.innerHTML = '<p class="vazio">Nenhum Pix extra ainda.</p>';
+      return;
+    }
+
+    alvo.innerHTML = '';
+    estado.pixExtras.forEach(function (x) {
+      var recebidoAgora = x.status === 'recebido';
+      var linha = document.createElement('div');
+      linha.className = 'linha-admin';
+      linha.innerHTML =
+        '<div class="linha-info">' +
+          '<strong class="linha-nome"></strong>' +
+          '<span class="linha-meta"></span>' +
+        '</div>' +
+        '<div class="linha-estoque"><span class="selo-status"></span></div>' +
+        '<div class="linha-botoes"></div>';
+      linha.querySelector('.linha-nome').textContent = x.nome;
+      linha.querySelector('.linha-meta').textContent =
+        [rotuloPixExtra(x), window.formatarReais(x.valor || 0), formatarData(x.criadoEm)].join(' · ');
+
+      var selo = linha.querySelector('.selo-status');
+      selo.textContent = recebidoAgora ? '✓ recebido' : 'aguardando Pix';
+      if (recebidoAgora) selo.classList.add('ok');
+
+      var botoes = linha.querySelector('.linha-botoes');
+      var alternar = document.createElement('button');
+      alternar.type = 'button';
+      alternar.className = 'botao-texto';
+      alternar.textContent = recebidoAgora ? 'Desmarcar' : 'Recebi o Pix';
+      alternar.addEventListener('click', function () { marcarPixExtra(x, !recebidoAgora); });
+      botoes.appendChild(alternar);
+
+      var apagar = document.createElement('button');
+      apagar.type = 'button';
+      apagar.className = 'botao-texto perigo';
+      apagar.textContent = 'Apagar';
+      apagar.addEventListener('click', function () { apagarPixExtra(x); });
+      botoes.appendChild(apagar);
+
+      alvo.appendChild(linha);
+    });
+  }
+
+  async function marcarPixExtra(x, recebido) {
+    try {
+      if (!modoDemonstracao) {
+        var fs = estado.conexao.fs;
+        await fs.updateDoc(fs.doc(estado.conexao.banco, 'pixExtras', x.id), {
+          status: recebido ? 'recebido' : 'aguardando',
+        });
+      }
+      x.status = recebido ? 'recebido' : 'aguardando';
+      desenharTudo();
+    } catch (e) { console.error(e); alert('Não consegui salvar: ' + e.message); }
+  }
+
+  async function apagarPixExtra(x) {
+    if (!confirm('Apagar o Pix de ' + x.nome + ' (' + window.formatarReais(x.valor || 0) + ')?')) return;
+    try {
+      if (!modoDemonstracao) {
+        var fs = estado.conexao.fs;
+        await fs.deleteDoc(fs.doc(estado.conexao.banco, 'pixExtras', x.id));
+      }
+      estado.pixExtras = estado.pixExtras.filter(function (y) { return y.id !== x.id; });
+      desenharTudo();
+    } catch (e) { console.error(e); alert('Não consegui apagar: ' + e.message); }
+  }
+
   /* ---------- Bolão ---------- */
 
   function dataBR(iso) {
@@ -598,6 +704,14 @@
       ? 'Os palpites estão abertos. Total: ' + estado.palpites.length + '.'
       : 'Os palpites estão encerrados. Total: ' + estado.palpites.length + '.';
 
+    var pagos = estado.palpites.filter(function (x) {
+      var px = estado.bolaoPix[x.id]; return px && px.status === 'recebido';
+    });
+    var arrecadado = pagos.reduce(function (t, x) { return t + (estado.bolaoPix[x.id].valor || 0); }, 0);
+    document.getElementById('resumo-bolao-pix').textContent =
+      'Pix recebidos: ' + pagos.length + ' de ' + estado.palpites.length +
+      ' · Arrecadado no bolão: ' + window.formatarReais(arrecadado);
+
     if (!estado.palpites.length) {
       alvo.innerHTML = '<p class="vazio">Ninguém deu palpite ainda.</p>';
       return;
@@ -607,12 +721,26 @@
     estado.palpites.forEach(function (x) {
       var linha = document.createElement('div');
       linha.className = 'linha-admin';
+      var pix = estado.bolaoPix[x.id];
+      var pago = !!pix && pix.status === 'recebido';
       linha.innerHTML =
         '<div class="linha-info">' +
           '<strong class="linha-nome"></strong>' +
           '<span class="linha-meta"></span>' +
-        '</div>';
+        '</div>' +
+        '<div class="linha-estoque"><span class="selo-status"></span></div>' +
+        '<div class="linha-botoes"></div>';
       linha.querySelector('.linha-nome').textContent = x.nome;
+      var selo = linha.querySelector('.selo-status');
+      selo.textContent = pago ? '✓ Pix recebido' : 'aguardando Pix';
+      if (pago) selo.classList.add('ok');
+      var botoes = linha.querySelector('.linha-botoes');
+      var alternar = document.createElement('button');
+      alternar.type = 'button';
+      alternar.className = 'botao-texto';
+      alternar.textContent = pago ? 'Desmarcar' : 'Recebi o Pix';
+      alternar.addEventListener('click', function () { marcarPixBolao(x, !pago); });
+      botoes.appendChild(alternar);
       linha.querySelector('.linha-meta').textContent =
         dataBR(x.nascimento) + ' às ' + x.hora + ' · ' +
         numeroBR1(x.pesoKg) + ' kg · ' + numeroBR1(x.alturaCm) + ' cm · ' +
@@ -623,6 +751,35 @@
 
   function numeroBR1(n) {
     return String(Number(n)).replace('.', ',');
+  }
+
+  /* Marca (ou desmarca) que o Pix da participação caiu na conta. */
+  async function marcarPixBolao(palpite, recebido) {
+    var aviso = document.getElementById('aviso-bolao');
+    aviso.hidden = true;
+    try {
+      var atual = estado.bolaoPix[palpite.id] ||
+        { id: palpite.id, nome: palpite.nome, valor: (window.EVENTO.bolao || {}).valorPix || 15 };
+      var status = recebido ? 'recebido' : 'aguardando';
+      if (!modoDemonstracao) {
+        var fs = estado.conexao.fs;
+        var ref = fs.doc(estado.conexao.banco, 'bolaoPix', palpite.id);
+        if (estado.bolaoPix[palpite.id]) {
+          await fs.updateDoc(ref, { status: status });
+        } else {
+          // Pix que não foi anotado (ex.: a pessoa fechou a página): cria agora.
+          await fs.setDoc(ref, { nome: atual.nome, valor: atual.valor, status: status,
+                                 criadoEm: fs.serverTimestamp() });
+        }
+      }
+      atual.status = status;
+      estado.bolaoPix[palpite.id] = atual;
+      desenharBolao();
+    } catch (e) {
+      console.error(e);
+      aviso.textContent = 'Não consegui salvar: ' + e.message;
+      aviso.hidden = false;
+    }
   }
 
   document.getElementById('botao-bolao-aberto').addEventListener('click', async function () {
@@ -814,7 +971,7 @@
       b.classList.toggle('ativa', b === botao);
     });
 
-    ['presentes', 'confirmacoes', 'reservas', 'bolao'].forEach(function (nome) {
+    ['presentes', 'confirmacoes', 'reservas', 'pixextras', 'bolao'].forEach(function (nome) {
       document.getElementById('painel-' + nome).hidden = (nome !== botao.dataset.aba);
     });
   });
@@ -841,12 +998,23 @@
         return s + (c.pessoas || 1);
       }, 0)]);
 
+    } else if (qual === 'pixextras') {
+      nomeArquivo = 'pix-extras-cha-da-bibia.csv';
+      linhas = [['Nome', 'Tipo', 'Valor', 'Situação', 'Enviado em']];
+      estado.pixExtras.forEach(function (x) {
+        linhas.push([x.nome, rotuloPixExtra(x), numeroBR(x.valor),
+                     x.status === 'recebido' ? 'Recebido' : 'Aguardando Pix',
+                     formatarData(x.criadoEm)]);
+      });
+
     } else if (qual === 'bolao') {
       nomeArquivo = 'bolao-cha-da-bibia.csv';
-      linhas = [['Nome', 'Data de nascimento', 'Hora', 'Peso (kg)', 'Tamanho (cm)', 'Parece com', 'Enviado em']];
+      linhas = [['Nome', 'Data de nascimento', 'Hora', 'Peso (kg)', 'Tamanho (cm)', 'Parece com', 'Pix de participação', 'Enviado em']];
       estado.palpites.forEach(function (x) {
         linhas.push([x.nome, dataBR(x.nascimento), x.hora, numeroBR1(x.pesoKg),
                      numeroBR1(x.alturaCm), x.parecidoCom === 'papai' ? 'Papai' : 'Mamãe',
+                     (estado.bolaoPix[x.id] && estado.bolaoPix[x.id].status === 'recebido')
+                       ? 'Recebido' : 'Aguardando',
                      formatarData(x.criadoEm)]);
       });
 

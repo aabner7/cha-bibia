@@ -177,6 +177,25 @@
     };
   }
 
+  /* Anota o Pix do bolão numa coleção só dele (bolaoPix), separada dos
+     outros Pix. O nome do documento é o mesmo do palpite. Quem marca
+     como "recebido" é você, na aba Bolão do admin. */
+  async function registrarPixBolao(chave, nome) {
+    try {
+      var conexao = await window.carregarFirestore();
+      if (!conexao) return;
+      var fs = conexao.fs;
+      await fs.setDoc(fs.doc(conexao.banco, 'bolaoPix', chave), {
+        nome:     nome,
+        valor:    valorPix,
+        status:   'aguardando',
+        criadoEm: fs.serverTimestamp(),
+      });
+    } catch (e) {
+      console.error('Não consegui anotar o Pix do bolão', e);
+    }
+  }
+
   /* ---------- Envio ---------- */
 
   formulario.addEventListener('submit', async function (evento) {
@@ -231,6 +250,7 @@
       });
 
       mostrarPix();
+      registrarPixBolao(chaveDoNome(d.nome), d.nome);
       formulario.hidden = true;
       sucesso.hidden = false;
       sucesso.scrollIntoView({ block: 'center', behavior: 'smooth' });

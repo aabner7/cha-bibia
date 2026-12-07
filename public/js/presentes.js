@@ -533,10 +533,10 @@
   /* ---------------------------------------------------------
      OUTRO VALOR: Pix de um valor que não está na lista
      ---------------------------------------------------------
-     Nada é guardado no banco: o convidado digita o valor, o
-     código Pix é montado aqui mesmo e o dinheiro cai na sua
-     conta como qualquer Pix. Para saber quem mandou, olhe o
-     extrato do banco.
+     O convidado digita o nome e o valor, o código Pix é montado
+     aqui mesmo e o dinheiro cai na sua conta como qualquer Pix.
+     O pedido é anotado (aba "Pix extras" do admin) para você
+     conferir com o extrato do banco.
      --------------------------------------------------------- */
   var formValor      = document.getElementById('form-valor');
   var avisoValor     = document.getElementById('aviso-valor');
@@ -554,6 +554,13 @@
     ev.preventDefault();
     avisoValor.hidden = true;
     resultadoValor.hidden = true;
+
+    var nomeLivre = formValor.nome.value.replace(/\s+/g, ' ').trim();
+    if (nomeLivre.length < 3) {
+      avisoValor.textContent = 'Por favor, escreva seu nome.';
+      avisoValor.hidden = false;
+      return;
+    }
 
     var valor = lerValorDigitado(formValor.valor.value);
     if (valor < 1 || valor > 10000) {
@@ -574,6 +581,9 @@
       qr.setAttribute('aria-label', 'QR code do Pix no valor de ' + window.formatarReais(valor));
       area.appendChild(qr);
     }
+
+    // Anota para você ver na área administrativa (aba "Pix extras").
+    window.registrarPixExtra('livre', nomeLivre, valor);
 
     resultadoValor.hidden = false;
     resultadoValor.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

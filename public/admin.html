@@ -69,6 +69,7 @@
         <button type="button" class="aba ativa" data-aba="presentes">Presentes</button>
         <button type="button" class="aba" data-aba="confirmacoes">Confirmações</button>
         <button type="button" class="aba" data-aba="reservas">Presentes e Pix</button>
+        <button type="button" class="aba" data-aba="pixextras">Pix extras</button>
         <button type="button" class="aba" data-aba="bolao">Bolão</button>
       </nav>
 
@@ -139,6 +140,21 @@
         <div id="lista-reservas"></div>
       </section>
 
+      <!-- ---- Pix extras ---- -->
+      <section id="painel-pixextras" hidden>
+        <p class="presente-descricao">
+          Pix que não são de um presente da lista ("outro valor"). O Pix do
+          bolão fica na aba Bolão. Confira no extrato do banco e toque em "Recebi o Pix".
+        </p>
+        <div class="linha-acoes">
+          <button type="button" class="botao secundario" data-csv="pixextras">
+            Baixar Pix extras em Excel
+          </button>
+        </div>
+        <p id="resumo-pixextras"></p>
+        <div id="lista-pixextras"></div>
+      </section>
+
       <!-- ---- Bolão ---- -->
       <section id="painel-bolao" hidden>
         <div class="linha-acoes">
@@ -151,6 +167,7 @@
         </div>
         <p class="aviso erro" id="aviso-bolao" hidden></p>
         <p id="situacao-bolao"></p>
+        <p id="resumo-bolao-pix"></p>
         <div id="lista-bolao"></div>
       </section>
 
