@@ -69,6 +69,7 @@
         <button type="button" class="aba ativa" data-aba="presentes">Presentes</button>
         <button type="button" class="aba" data-aba="confirmacoes">Confirmações</button>
         <button type="button" class="aba" data-aba="reservas">Presentes e Pix</button>
+        <button type="button" class="aba" data-aba="bolao">Bolão</button>
       </nav>
 
       <!-- ---- Presentes ---- -->
@@ -136,6 +137,21 @@
           </button>
         </div>
         <div id="lista-reservas"></div>
+      </section>
+
+      <!-- ---- Bolão ---- -->
+      <section id="painel-bolao" hidden>
+        <div class="linha-acoes">
+          <button type="button" class="botao secundario" data-csv="bolao">
+            Baixar palpites em Excel
+          </button>
+          <button type="button" class="botao secundario" id="botao-bolao-aberto">
+            Encerrar palpites
+          </button>
+        </div>
+        <p class="aviso erro" id="aviso-bolao" hidden></p>
+        <p id="situacao-bolao"></p>
+        <div id="lista-bolao"></div>
       </section>
 
     </main>

@@ -19,6 +19,13 @@
 
   <main class="pagina">
 
+    <nav class="abas" id="abas-pagina">
+      <button type="button" class="aba ativa" data-painel="presentes">Presentes</button>
+      <button type="button" class="aba" data-painel="bolao">Bolão</button>
+    </nav>
+
+    <div id="painel-presentes">
+
     <div class="cartao texto-abertura">
       <p>
         Fizemos uma lista de enxoval com várias coisas para a Bibia e, para
@@ -97,6 +104,66 @@
       </form>
     </div>
 
+    </div><!-- fim painel-presentes -->
+
+    <div id="painel-bolao" hidden>
+
+    <form class="cartao" id="form-bolao" novalidate>
+      <p>
+        Vem participar do nosso bolão! Dê o seu palpite sobre a chegada da
+        Bibia: o dia, a hora, o peso e o tamanho dela ao nascer.
+        Cada pessoa pode mandar um palpite.
+      </p>
+
+      <p class="aviso erro" id="aviso" role="alert" hidden></p>
+
+      <div class="campo">
+        <label for="nome">Nome e sobrenome</label>
+        <input type="text" id="nome" name="nome" autocomplete="name"
+               placeholder="Maria Silva" required maxlength="80">
+      </div>
+
+      <div class="campo">
+        <label for="nascimento">Data de nascimento</label>
+        <input type="date" id="nascimento" name="nascimento" required>
+      </div>
+
+      <div class="campo">
+        <label for="hora">Hora de nascimento</label>
+        <input type="time" id="hora" name="hora" required>
+      </div>
+
+      <div class="campos-duplos">
+        <div class="campo">
+          <label for="peso">Peso (kg)</label>
+          <input type="text" id="peso" name="peso" inputmode="decimal"
+                 autocomplete="off" placeholder="3,4" required maxlength="7">
+        </div>
+        <div class="campo">
+          <label for="altura">Tamanho (cm)</label>
+          <input type="text" id="altura" name="altura" inputmode="decimal"
+                 autocomplete="off" placeholder="49" required maxlength="5">
+        </div>
+      </div>
+
+      <button type="submit" class="botao" id="botao-enviar">Enviar meu palpite</button>
+    </form>
+
+    <div class="cartao" id="bloco-encerrado" hidden>
+      <h2>Palpites encerrados</h2>
+      <p>O bolão já foi encerrado. Obrigada por participar! 💛</p>
+    </div>
+
+    <div class="cartao sucesso" id="bloco-sucesso" hidden>
+      <h2>Palpite registrado, <span id="sucesso-nome"></span>! 💛</h2>
+      <p>O seu palpite para a chegada da Bibia:</p>
+      <ul class="lista-simples" id="resumo-palpite"></ul>
+      <p>Agora é torcer! 🍀</p>
+      <button type="button" class="botao" id="ir-presentes">Ver a lista de presentes</button>
+    </div>
+
+    </div><!-- fim painel-bolao -->
+
     <p style="text-align:center">
       <a href="index.html">Voltar ao convite</a>
     </p>
@@ -113,5 +180,27 @@
   <script src="js/pix-config.js"></script>
   <script src="js/pix.js"></script>
   <script src="js/presentes.js"></script>
+  <script src="js/bolao.js"></script>
+  <script>
+    // Abas do topo: Presentes | Bolão. O endereço presentes.html#bolao abre direto o bolão.
+    (function () {
+      var botoes = document.querySelectorAll('#abas-pagina .aba');
+      function mostrar(nome) {
+        botoes.forEach(function (b) { b.classList.toggle('ativa', b.dataset.painel === nome); });
+        ['presentes', 'bolao'].forEach(function (n) {
+          document.getElementById('painel-' + n).hidden = (n !== nome);
+        });
+        document.querySelector('.capa h1').textContent =
+          nome === 'bolao' ? 'Bolão da Bibia' : 'Lista de presentes';
+      }
+      botoes.forEach(function (b) {
+        b.addEventListener('click', function () { mostrar(b.dataset.painel); });
+      });
+      document.getElementById('ir-presentes').addEventListener('click', function () {
+        mostrar('presentes'); window.scrollTo(0, 0);
+      });
+      if (location.hash === '#bolao') mostrar('bolao');
+    })();
+  </script>
 </body>
 </html>

@@ -19,6 +19,13 @@ window.EVENTO = {
 
   endereco: 'Rua Teodomiro Cruz, 175 — Novo São Lucas',
   cidade: 'Belo Horizonte / MG',
+
+  // Bolão: primeira e última data que o convidado pode escolher no
+  // calendário. Ajuste para a janela em que a Bibia deve nascer.
+  bolao: {
+    primeiraData: '2026-12-08',
+    ultimaData:   '2027-01-31',
+  },
 };
 
 // Endereço completo, montado a partir dos dados acima.
