@@ -23,8 +23,12 @@ window.EVENTO = {
   // Bolão: primeira e última data que o convidado pode escolher no
   // calendário. Ajuste para a janela em que a Bibia deve nascer.
   bolao: {
-    primeiraData: '2026-12-08',
-    ultimaData:   '2027-01-31',
+    primeiraData: '2027-02-01',
+    ultimaData:   '2027-03-31',
+
+    // Idade gestacional: em 'data' a Bibia tinha 'semanas' semanas.
+    // O site soma 1 semana a cada 7 dias sozinho.
+    gestacao: { data: '2026-12-08', semanas: 27 },
     valorPix:     15,   // valor da participação, em reais
   },
 };

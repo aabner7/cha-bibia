@@ -29,6 +29,21 @@
   if (limites.primeiraData) formulario.nascimento.min = limites.primeiraData;
   if (limites.ultimaData)   formulario.nascimento.max = limites.ultimaData;
 
+  // "A Bibia tem X semanas hoje": conta sozinho a partir de evento.js.
+  (function mostrarSemanas() {
+    var g = limites.gestacao || (window.EVENTO && window.EVENTO.bolao && window.EVENTO.bolao.gestacao);
+    var alvo = document.getElementById('semanas-bibia');
+    if (!g || !alvo) return;
+    var p = g.data.split('-');
+    var base = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    var agora = new Date();
+    var hoje = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate());
+    var dias = Math.max(0, Math.floor((hoje - base) / 86400000));
+    var semanas = g.semanas + Math.floor(dias / 7);
+    alvo.textContent = 'A Bibia tem ' + semanas + ' semanas hoje! 💛';
+    alvo.hidden = false;
+  })();
+
   if (!window.firebaseEstaConfigurado()) {
     document.getElementById('aviso-demonstracao').hidden = false;
   }
