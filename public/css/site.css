@@ -832,3 +832,11 @@ input[type="file"] {
 }
 .grupo-opcoes .opcao input { width: auto; margin: 0; }
 #bloco-sucesso #ir-presentes { margin-top: var(--espaco); }
+
+.destaque-semanas {
+  font-family: var(--fonte-titulo, inherit);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--cor-destaque, #fa5252);
+  text-align: center;
+}
